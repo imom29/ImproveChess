@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess - Play vs Stockfish</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/board.css">
+    <link rel="stylesheet" href="css/pieces.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Landing / Difficulty Selection Screen -->
+    <div id="start-screen" class="screen active">
+        <div class="start-container">
+            <div class="logo">
+                <svg viewBox="0 0 50 50" width="60" height="60">
+                    <text x="25" y="38" text-anchor="middle" font-size="36" fill="#81b64a">♞</text>
+                </svg>
+                <h1>Chess</h1>
+            </div>
+            <h2>Play vs Computer</h2>
+            <p class="subtitle">Choose your difficulty</p>
+            <div class="difficulty-grid">
+                <button class="difficulty-btn" data-level="1" data-elo="250">
+                    <div class="bot-avatar" style="background:#7ec8e3;">🤖</div>
+                    <span class="bot-name">Beginner</span>
+                    <span class="bot-elo">~250 ELO</span>
+                </button>
+                <button class="difficulty-btn" data-level="3" data-elo="800">
+                    <div class="bot-avatar" style="background:#f9c74f;">🤖</div>
+                    <span class="bot-name">Easy</span>
+                    <span class="bot-elo">~800 ELO</span>
+                </button>
+                <button class="difficulty-btn" data-level="5" data-elo="1200">
+                    <div class="bot-avatar" style="background:#f8961e;">🤖</div>
+                    <span class="bot-name">Medium</span>
+                    <span class="bot-elo">~1200 ELO</span>
+                </button>
+                <button class="difficulty-btn" data-level="8" data-elo="1600">
+                    <div class="bot-avatar" style="background:#f94144;">🤖</div>
+                    <span class="bot-name">Hard</span>
+                    <span class="bot-elo">~1600 ELO</span>
+                </button>
+                <button class="difficulty-btn" data-level="12" data-elo="2000">
+                    <div class="bot-avatar" style="background:#9b5de5;">🤖</div>
+                    <span class="bot-name">Expert</span>
+                    <span class="bot-elo">~2000 ELO</span>
+                </button>
+                <button class="difficulty-btn" data-level="20" data-elo="3000">
+                    <div class="bot-avatar" style="background:#1a1a2e;">🤖</div>
+                    <span class="bot-name">Maximum</span>
+                    <span class="bot-elo">~3000 ELO</span>
+                </button>
+            </div>
+            <div class="color-select">
+                <p>Play as</p>
+                <div class="color-buttons">
+                    <button class="color-btn active" data-color="white">
+                        <div class="color-preview white-preview"></div>
+                        White
+                    </button>
+                    <button class="color-btn" data-color="random">
+                        <div class="color-preview random-preview"></div>
+                        Random
+                    </button>
+                    <button class="color-btn" data-color="black">
+                        <div class="color-preview black-preview"></div>
+                        Black
+                    </button>
+                </div>
+            </div>
+            <button id="play-btn" class="play-btn">Play</button>
+            <button id="learn-btn" class="learn-btn">📖 Learn with Om</button>
+        </div>
+    </div>
+
+    <!-- Learn Screen - Opening Selection -->
+    <div id="learn-screen" class="screen">
+        <div class="learn-container">
+            <div class="learn-header">
+                <button class="learn-back-btn" id="learn-back-btn">← Back</button>
+                <div class="learn-title">
+                    <span class="learn-icon">📖</span>
+                    <h2>Learn with Om</h2>
+                </div>
+                <p class="learn-subtitle">Master chess openings step by step</p>
+            </div>
+
+            <div class="learn-color-select">
+                <p>I want to learn openings as</p>
+                <div class="learn-color-buttons">
+                    <button class="learn-color-btn active" data-color="white">
+                        <div class="color-preview white-preview"></div>
+                        White
+                    </button>
+                    <button class="learn-color-btn" data-color="black">
+                        <div class="color-preview black-preview"></div>
+                        Black
+                    </button>
+                </div>
+            </div>
+
+            <div class="openings-list" id="openings-list">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <div class="game-layout">
+            <!-- Left Panel - Captured & Player Info -->
+            <div class="game-main">
+                <!-- Opponent Info -->
+                <div class="player-bar opponent-bar">
+                    <div class="player-info">
+                        <div class="player-avatar bot-icon">🤖</div>
+                        <div class="player-details">
+                            <span class="player-name" id="bot-name">Stockfish Bot</span>
+                            <span class="player-rating" id="bot-rating">(1200)</span>
+                        </div>
+                    </div>
+                    <div class="captured-pieces" id="opponent-captured"></div>
+                    <div class="clock" id="opponent-clock">10:00</div>
+                </div>
+
+                <!-- Board -->
+                <div class="board-wrapper">
+                    <div class="eval-bar-container" id="eval-bar-container">
+                        <div class="eval-bar">
+                            <div class="eval-bar-fill" id="eval-bar-fill"></div>
+                            <span class="eval-bar-label" id="eval-bar-label">0.0</span>
+                        </div>
+                    </div>
+                    <div class="board-container">
+                        <div class="rank-labels" id="rank-labels"></div>
+                        <div id="board" class="board"></div>
+                        <svg id="arrow-svg" class="arrow-svg"></svg>
+                        <div class="file-labels" id="file-labels"></div>
+                    </div>
+                </div>
+
+                <!-- Player Info -->
+                <div class="player-bar player-bar-bottom">
+                    <div class="player-info">
+                        <div class="player-avatar player-icon">👤</div>
+                        <div class="player-details">
+                            <span class="player-name">You</span>
+                            <span class="player-rating" id="player-rating"></span>
+                        </div>
+                    </div>
+                    <div class="captured-pieces" id="player-captured"></div>
+                    <div class="clock" id="player-clock">10:00</div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Move List & Controls -->
+            <div class="side-panel">
+                <div class="moves-panel">
+                    <div class="moves-header">Moves</div>
+                    <div class="moves-list" id="moves-list"></div>
+                </div>
+                <div class="game-controls">
+                    <button class="ctrl-btn" id="btn-flip" title="Flip Board">🔄</button>
+                    <button class="ctrl-btn" id="btn-hint" title="Toggle Hints">💡</button>
+                    <button class="ctrl-btn" id="btn-takeback" title="Takeback">⏪</button>
+                    <button class="ctrl-btn" id="btn-draw" title="Offer Draw">🤝</button>
+                    <button class="ctrl-btn" id="btn-resign" title="Resign">🏳️</button>
+                    <button class="ctrl-btn" id="btn-newgame" title="New Game">🆕</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Promotion Modal -->
+    <div id="promotion-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="promotion-dialog">
+            <div class="promotion-pieces" id="promotion-pieces"></div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="gameover-dialog">
+            <div class="gameover-icon" id="gameover-icon"></div>
+            <h2 id="gameover-title"></h2>
+            <p id="gameover-reason"></p>
+            <div class="gameover-buttons">
+                <button class="go-btn go-btn-primary" id="btn-analysis">📊 Analysis</button>
+                <button class="go-btn go-btn-primary" id="btn-rematch">Rematch</button>
+                <button class="go-btn go-btn-secondary" id="btn-newgame-modal">New Game</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/chess.js"></script>
+    <script src="js/stockfish-wrapper.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/openings.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
