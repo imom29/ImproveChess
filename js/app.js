@@ -95,6 +95,49 @@ class ChessApp {
         };
     }
 
+    _renderDefaultSidePanel() {
+        const panel = document.querySelector('.side-panel');
+        if (!panel) return;
+        panel.innerHTML = `
+            <div class="moves-panel">
+                <div class="moves-header">
+                    <div>
+                        <span class="panel-eyebrow">Move list</span>
+                        <h3>Current game</h3>
+                    </div>
+                    <span class="panel-status">Live</span>
+                </div>
+                <div class="moves-list" id="moves-list"></div>
+            </div>
+            <div class="game-controls">
+                <button class="ctrl-btn" id="btn-flip" title="Flip Board">
+                    <span class="ctrl-label">Flip board</span>
+                    <span class="ctrl-meta">Switch perspective</span>
+                </button>
+                <button class="ctrl-btn" id="btn-hint" title="Toggle Hints">
+                    <span class="ctrl-label">Hints</span>
+                    <span class="ctrl-meta">Show best move</span>
+                </button>
+                <button class="ctrl-btn" id="btn-takeback" title="Takeback">
+                    <span class="ctrl-label">Takeback</span>
+                    <span class="ctrl-meta">Undo both moves</span>
+                </button>
+                <button class="ctrl-btn" id="btn-draw" title="Offer Draw">
+                    <span class="ctrl-label">Draw</span>
+                    <span class="ctrl-meta">Claim if available</span>
+                </button>
+                <button class="ctrl-btn ctrl-btn-danger" id="btn-resign" title="Resign">
+                    <span class="ctrl-label">Resign</span>
+                    <span class="ctrl-meta">End the game</span>
+                </button>
+                <button class="ctrl-btn ctrl-btn-primary" id="btn-newgame" title="New Game">
+                    <span class="ctrl-label">New game</span>
+                    <span class="ctrl-meta">Return to setup</span>
+                </button>
+            </div>
+        `;
+    }
+
     _startGame() {
         // Determine color
         let color = this.selectedColorBtn;
@@ -119,6 +162,8 @@ class ChessApp {
         this._stopClock();
 
         // UI
+        this._renderDefaultSidePanel();
+        this._setupGameControls();
         document.getElementById('bot-name').textContent = `Stockfish ${this.botName}`;
         document.getElementById('bot-rating').textContent = `(${this.botElo})`;
         document.getElementById('moves-list').innerHTML = '';
@@ -672,8 +717,11 @@ class ChessApp {
         const panel = document.querySelector('.side-panel');
         panel.innerHTML = `
             <div class="learn-panel-header">
-                <span>📖 Opening Lesson</span>
-                <button class="close-learn" id="close-learn" title="Close">✕</button>
+                <div>
+                    <span class="panel-eyebrow">Opening trainer</span>
+                    <h3>Guided lesson</h3>
+                </div>
+                <button class="close-learn" id="close-learn" title="Close">Close</button>
             </div>
             <div class="learn-opening-name" id="learn-op-name">${this.learnOpening.name}</div>
             <div class="learn-strategy" id="learn-strategy">${this.learnOpening.strategy}</div>
@@ -684,8 +732,8 @@ class ChessApp {
             </div>
             <div class="learn-prompt prompt-your-turn" id="learn-prompt">Let's begin!</div>
             <div class="learn-nav">
-                <button class="learn-nav-btn" id="learn-restart">↺ Restart</button>
-                <button class="learn-nav-btn" id="learn-next-opening">Next Opening ›</button>
+                <button class="learn-nav-btn" id="learn-restart">Restart line</button>
+                <button class="learn-nav-btn btn-primary" id="learn-next-opening">Next opening</button>
             </div>
         `;
         document.getElementById('close-learn').addEventListener('click', () => this._exitLearnMode());
@@ -1010,21 +1058,7 @@ class ChessApp {
         document.getElementById('player-clock').style.display = '';
 
         // Restore side panel
-        const panel = document.querySelector('.side-panel');
-        panel.innerHTML = `
-            <div class="moves-panel">
-                <div class="moves-header">Moves</div>
-                <div class="moves-list" id="moves-list"></div>
-            </div>
-            <div class="game-controls">
-                <button class="ctrl-btn" id="btn-flip" title="Flip Board">🔄</button>
-                <button class="ctrl-btn" id="btn-hint" title="Toggle Hints">💡</button>
-                <button class="ctrl-btn" id="btn-takeback" title="Takeback">⏪</button>
-                <button class="ctrl-btn" id="btn-draw" title="Offer Draw">🤝</button>
-                <button class="ctrl-btn" id="btn-resign" title="Resign">🏳️</button>
-                <button class="ctrl-btn" id="btn-newgame" title="New Game">🆕</button>
-            </div>
-        `;
+        this._renderDefaultSidePanel();
         this._setupGameControls();
 
         // Restore move handler
@@ -1083,8 +1117,11 @@ class ChessApp {
         const panel = document.querySelector('.side-panel');
         panel.innerHTML = `
             <div class="analysis-header">
-                <span>📊 Game Analysis</span>
-                <button class="close-analysis" id="close-analysis" title="Close">✕</button>
+                <div>
+                    <span class="panel-eyebrow">Post-game review</span>
+                    <h3>Analysis</h3>
+                </div>
+                <button class="close-analysis" id="close-analysis" title="Close">Close</button>
             </div>
             <div class="analysis-loading" id="analysis-loading">
                 <div>Analyzing game...</div>
@@ -1092,15 +1129,15 @@ class ChessApp {
                 <div class="progress-bar"><div class="progress-fill" id="analysis-progress"></div></div>
             </div>
             <div class="hidden" id="analysis-summary-container"></div>
-            <div class="moves-panel">
-                <div class="move-history-header">Move History</div>
-                <div class="moves-list" id="moves-list"></div>
+            <div class="moves-panel analysis-moves-panel">
+                <div class="move-history-header">Move history</div>
+                <div class="moves-list analysis-moves-list" id="moves-list"></div>
             </div>
             <div class="analysis-nav">
-                <button class="nav-btn" id="nav-start" title="Start">⏮</button>
-                <button class="nav-btn" id="nav-prev" title="Previous">◀</button>
-                <button class="nav-btn" id="nav-next" title="Next">▶</button>
-                <button class="nav-btn" id="nav-end" title="End">⏭</button>
+                <button class="nav-btn" id="nav-start" title="Start">Start</button>
+                <button class="nav-btn" id="nav-prev" title="Previous">Previous</button>
+                <button class="nav-btn" id="nav-next" title="Next">Next</button>
+                <button class="nav-btn" id="nav-end" title="End">End</button>
             </div>
         `;
 
@@ -1410,20 +1447,7 @@ class ChessApp {
         document.getElementById('eval-bar-container').classList.add('hidden');
 
         // Restore side panel
-        const panel = document.querySelector('.side-panel');
-        panel.innerHTML = `
-            <div class="moves-panel">
-                <div class="moves-header">Moves</div>
-                <div class="moves-list" id="moves-list"></div>
-            </div>
-            <div class="game-controls">
-                <button class="ctrl-btn" id="btn-flip" title="Flip Board">🔄</button>
-                <button class="ctrl-btn" id="btn-takeback" title="Takeback">⏪</button>
-                <button class="ctrl-btn" id="btn-draw" title="Offer Draw">🤝</button>
-                <button class="ctrl-btn" id="btn-resign" title="Resign">🏳️</button>
-                <button class="ctrl-btn" id="btn-newgame" title="New Game">🆕</button>
-            </div>
-        `;
+        this._renderDefaultSidePanel();
         this._setupGameControls();
         this._rebuildMoveList();
         this.boardUI.render(this.game);
